@@ -3,31 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QR-генератор «Плита»</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <title>Генератор QR-кодов для GitHub Pages</title>
   <style>
-    body { font-family:-apple-system,BlinkMacSystemFont,Roboto,sans-serif; background:#f4f6f8; padding:20px; }
-    .card { max-width:480px; margin:0 auto; background:#fff; border:1px solid #d8dee6; border-radius:16px; padding:18px; }
-    input { width:100%; padding:10px 12px; font-size:15px; border:1px solid #d8dee6; border-radius:10px; margin:8px 0 12px; }
-    button { width:100%; padding:12px; font-size:15px; font-weight:600; background:#1d4ed8; color:#fff; border:none; border-radius:10px; cursor:pointer; }
-    #qrOut { display:flex; justify-content:center; margin-top:16px; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#f4f6f8; color:#14181f; padding:20px; }
+    .card { max-width:600px; margin:0 auto; background:#fff; border:1px solid #d8dee6; border-radius:16px; padding:20px; }
+    input, textarea { width:100%; padding:11px 12px; font-size:14px; border:1px solid #d8dee6; border-radius:10px; margin:8px 0; box-sizing:border-box; font-family:inherit; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; }
+    button { flex:1; padding:11px 14px; font-size:14px; font-weight:600; border:none; border-radius:10px; background:#1d4ed8; color:#fff; cursor:pointer; }
+    button.sec { background:#e5e7eb; color:#111827; }
+    .out { margin-top:16px; text-align:center; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2 style="margin:0 0 6px;">QR-код для перехода на сайт «Плита»</h2>
-    <input id="urlInp" type="url" placeholder="https://username.github.io/plita/" />
-    <button id="genBtn" type="button">Сгенерировать QR</button>
-    <div id="qrOut"></div>
+<div class="card">
+  <h2 style="margin:0 0 8px;">Генератор QR-кодов (GitHub Pages)</h2>
+  <div style="font-size:13px;color:#5c6675;">Вставьте ссылку GitHub Pages. Генератор работает локально без внешних сервисов.</div>
+  <input id="urlInput" type="url" placeholder="https://username.github.io/plita/" />
+  <textarea id="logsInput" rows="3" placeholder='Опционально: {"history":[],"journal":["[INFO] ..."]}'></textarea>
+  <div class="row">
+    <button id="genSiteBtn" type="button">QR ссылки GitHub Pages</button>
+    <button class="sec" id="genLogsBtn" type="button">QR с логами</button>
   </div>
-  <script>
-    document.getElementById("genBtn").addEventListener("click", () => {
-      const val = document.getElementById("urlInp").value.trim();
-      const out = document.getElementById("qrOut");
-      out.innerHTML = "";
-      if (!val) return;
-      new QRCode(out, { text: val, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
-    });
-  </script>
+  <div class="out" id="out"></div>
+</div>
+<script src="./qr.js"></script>
+<script>
+  const urlInp = document.getElementById("urlInput");
+  const logsInp = document.getElementById("logsInput");
+  const out = document.getElementById("out");
+
+  function toB64Url(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function renderQr(targetUrl, label) {
+    if (!targetUrl) return;
+    const svg = QRGen.toSvg(targetUrl, 260);
+    out.innerHTML = svg
+      ? (svg + '<div style="margin-top:8px;font-size:12px;color:#5c6675;word-break:break-all;"><b>' + label + ':</b> ' + targetUrl.replace(/</g,"&lt;") + '</div>')
+      : '<div style="color:#b91c1c;">Строка слишком длинная для QR (сократите логи).</div>';
+  }
+  document.getElementById("genSiteBtn").addEventListener("click", () => renderQr(urlInp.value.trim(), "GitHub Pages"));
+  document.getElementById("genLogsBtn").addEventListener("click", () => {
+    const base = urlInp.value.trim();
+    const raw = logsInp.value.trim();
+    if (!base || !raw) return;
+    renderQr(base.replace(/#.*$/, "") + "#log=" + toB64Url(raw), "Ссылка с логами");
+  });
+</script>
 </body>
 </html>

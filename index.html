@@ -3,374 +3,266 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Плита" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#1d4ed8" />
   <title>Завод ЖБИ «Плита» — Сменное задание</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
   <style>
-    :root { --bg:#f4f6f8; --card:#fff; --text:#14181f; --muted:#5c6675; --accent:#1d4ed8; --accent2:#0f766e; --border:#d8dee6; }
+    :root { --bg:#f4f6f8; --card:#fff; --text:#14181f; --muted:#5c6675; --accent:#1d4ed8; --border:#d8dee6; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:16px; padding-bottom:56px; }
-    .app { max-width:560px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; box-shadow:0 6px 22px rgba(0,0,0,.06); }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:14px; }
+    .app { max-width:680px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
     .brand { display:flex; gap:12px; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px; }
-    .brand img { width:50px; height:50px; border-radius:12px; flex-shrink:0; }
-    .title { font-size:16px; font-weight:700; }
-    .desc { font-size:12px; color:var(--muted); margin-top:3px; line-height:1.35; }
-    .ver { font-size:11px; font-weight:700; color:var(--accent); background:#eff6ff; padding:4px 8px; border-radius:999px; white-space:nowrap; margin-left:auto; }
+    .title { font-size:18px; font-weight:700; }
+    .desc { font-size:12px; color:var(--muted); margin-top:2px; }
+    .ver { font-size:11px; font-weight:700; color:var(--accent); background:#eff6ff; padding:4px 8px; border-radius:999px; margin-left:auto; }
     label { display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:4px; }
-    input { width:100%; padding:10px 12px; font-size:15px; border:1px solid var(--border); border-radius:10px; margin-bottom:12px; }
-    .row { display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+    input, textarea { width:100%; padding:10px 12px; font-size:15px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px; font-family:inherit; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
     button { flex:1; min-width:140px; padding:11px 12px; font-size:14px; font-weight:600; border:none; border-radius:10px; cursor:pointer; }
     .primary { background:var(--accent); color:#fff; }
     .secondary { background:#e5e7eb; color:#111827; }
-    .teal { background:var(--accent2); color:#fff; width:100%; margin-bottom:8px; }
-    .outline { background:#fff; color:var(--accent); border:1px solid var(--accent); width:100%; margin-bottom:10px; }
-    .status { padding:10px 12px; border-radius:10px; font-size:14px; font-weight:600; margin-bottom:12px; display:none; }
+    .status { padding:10px 12px; border-radius:10px; font-size:14px; font-weight:600; margin:10px 0; display:none; }
     .status.ok { display:block; background:#eff6ff; color:#1e3a8a; }
     .status.err { display:block; background:#fef2f2; color:#b91c1c; }
-    .status.wait { display:block; background:#fffbeb; color:#92400e; }
-    .panel { display:none; border:1px solid var(--border); border-radius:12px; padding:12px; background:#f8fafc; margin-bottom:12px; }
-    .panel.active { display:block; }
-    .qr-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:8px; }
-    .qr-card { background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; }
-    .qr-holder { min-height:144px; display:flex; align-items:center; justify-content:center; width:100%; }
-    .qr-label { font-size:12px; font-weight:700; color:#1e3a8a; }
-    .qr-raw { font-family:ui-monospace,Menlo,monospace; font-size:10px; color:#374151; word-break:break-all; max-height:56px; overflow:auto; width:100%; }
-    .box { border:1px solid var(--border); border-radius:10px; padding:10px; background:#fafbfc; font-size:13px; min-height:54px; }
-    .journal { margin-top:10px; background:#111827; color:#e5e7eb; font-family:ui-monospace,Menlo,monospace; font-size:11px; white-space:pre-wrap; border-radius:10px; padding:10px; max-height:170px; overflow:auto; }
-    video { width:100%; border-radius:10px; background:#000; max-height:240px; margin-top:8px; display:none; }
-    .hint { font-size:12px; color:var(--muted); line-height:1.4; }
+    .box { border:1px solid var(--border); border-radius:10px; padding:10px; background:#fafbfc; font-size:13px; min-height:48px; }
+    .journal { margin-top:8px; background:#111827; color:#e5e7eb; font-family:ui-monospace,Menlo,monospace; font-size:11px; white-space:pre-wrap; border-radius:10px; padding:10px; max-height:200px; overflow:auto; }
+    .qr-wrap { margin-top:12px; display:none; border:1px solid var(--border); border-radius:12px; padding:14px; background:#f8fafc; text-align:center; }
+    .qr-wrap.show { display:block; }
+    .qr-title { font-size:13px; font-weight:700; margin-bottom:8px; }
+    .qr-note { font-size:12px; color:var(--muted); margin-top:8px; word-break:break-all; }
+    .import-wrap { margin-top:10px; display:none; }
+    .import-wrap.show { display:block; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="brand">
-      <img src="icon.svg" alt="Завод ЖБИ Плита" onerror="this.style.display='none'" />
-      <div>
-        <div class="title">Завод ЖБИ «Плита»</div>
-        <div class="desc">QR-переход на сайт + 3 компактных QR-кода для передачи логов (start / chunk / end).</div>
-      </div>
-      <div class="ver">v0.2.5_release</div>
+<div class="app">
+  <div class="brand">
+    <img src="./icon.svg" alt="" width="36" height="36" />
+    <div>
+      <div class="title">Завод ЖБИ «Плита»</div>
+      <div class="desc">GitHub Pages + офлайн-генератор QR для открытия на телефоне и передачи логов.</div>
     </div>
-
-    <label for="itemInput">Изделие</label>
-    <input id="itemInput" type="text" placeholder="Например: Плита ПК" />
-
-    <label for="qtyInput">Штуки</label>
-    <input id="qtyInput" type="text" inputmode="numeric" placeholder="Например: 20" />
-
-    <label for="empInput">Сотрудник</label>
-    <input id="empInput" type="text" placeholder="Необязательно" />
-
-    <div class="row">
-      <button class="primary" id="calcBtn" type="button">Рассчитать</button>
-      <button class="secondary" id="clearBtn" type="button">Очистить</button>
-    </div>
-
-    <div class="row">
-      <button class="secondary" id="exportJsonBtn" type="button">Скачать JSON</button>
-      <button class="secondary" id="exportTxtBtn" type="button">Скачать TXT</button>
-    </div>
-
-    <button class="outline" id="siteQrBtn" type="button">1. QR-код для перехода на сайт</button>
-    <div class="panel" id="siteQrPanel">
-      <div id="siteQrUrl" class="hint" style="text-align:center;font-weight:600;"></div>
-      <div id="siteQrCanvas" style="display:flex;justify-content:center;margin-top:8px;"></div>
-    </div>
-
-    <button class="teal" id="logsQrBtn" type="button">2. Показать 3 QR-кода передачи логов (start / chunk / end)</button>
-    <div class="panel" id="logsQrPanel">
-      <div class="hint" id="logsQrNote">Сформировано 3 компактных пакета (коды 2 и 3 содержат контрольную сумму и счётчики, чтобы QR не переполнялся):</div>
-      <div class="qr-grid" id="logsQrGrid"></div>
-    </div>
-
-    <button class="outline" id="scanBtn" type="button">3. Принять логи камерой (QR-сканер)</button>
-    <div class="panel" id="scanPanel">
-      <div class="row">
-        <button class="secondary" id="stopScanBtn" type="button">Остановить камеру</button>
-        <button class="secondary" id="importFileBtn" type="button">Импорт JSON/TXT</button>
-        <input id="importFile" type="file" accept=".json,.txt" style="display:none;" />
-      </div>
-      <video id="scanVideo" playsinline muted></video>
-      <canvas id="scanCanvas" style="display:none;"></canvas>
-      <div class="hint" id="scanInfo" style="margin-top:8px;">Ожидание QR-пакетов...</div>
-    </div>
-
-    <div class="status" id="statusBox"></div>
-
-    <h3 style="margin:12px 0 6px;font-size:15px;">История запросов</h3>
-    <div class="box" id="historyBox"></div>
-
-    <h3 style="margin:12px 0 6px;font-size:15px;">Журнал (zhurnal.txt)</h3>
-    <div class="journal" id="journalBox"></div>
+    <div class="ver">v0.2.5_release</div>
   </div>
 
-  <script>
-    (function () {
-      const PRICES = { "плита пк": 8400, "блок фбс": 3200 };
-      let historyLines = [];
-      let journalLines = [];
-      let rxChunks = {};
-      let rxExpected = null;
-      let stream = null;
-      let scanTimer = null;
+  <label for="itemInput">Изделие</label>
+  <input id="itemInput" type="text" placeholder="Плита ПК" />
 
+  <label for="qtyInput">Штуки</label>
+  <input id="qtyInput" type="text" inputmode="numeric" placeholder="20" />
+
+  <label for="empInput">Сотрудник</label>
+  <input id="empInput" type="text" placeholder="student" />
+
+  <div class="row">
+    <button class="primary" id="calcBtn" type="button">Рассчитать</button>
+    <button class="secondary" id="clearBtn" type="button">Очистить</button>
+  </div>
+
+  <div class="row">
+    <button class="secondary" id="qrSiteBtn" type="button">QR ссылки GitHub Pages</button>
+    <button class="primary" id="qrLogsBtn" type="button">QR передачи логов</button>
+  </div>
+
+  <div class="row">
+    <button class="secondary" id="exportJsonBtn" type="button">Скачать JSON</button>
+    <button class="secondary" id="exportTxtBtn" type="button">Скачать TXT</button>
+    <button class="secondary" id="toggleImportBtn" type="button">Импорт / экспорт логов</button>
+  </div>
+
+  <div class="import-wrap" id="importWrap">
+    <label for="importArea">JSON или строки логов (или ссылка с #log=...)</label>
+    <textarea id="importArea" rows="4" placeholder='{"history":[],"journal":[]}'></textarea>
+    <div class="row">
+      <button class="primary" id="applyImportBtn" type="button">Импортировать в журнал</button>
+      <button class="secondary" id="copyPayloadBtn" type="button">Копировать JSON</button>
+    </div>
+  </div>
+
+  <div class="status" id="statusBox"></div>
+  <div class="qr-wrap" id="qrWrap">
+    <div class="qr-title" id="qrTitle">QR-код</div>
+    <div id="qrCanvas" style="display:inline-block;"></div>
+    <div class="qr-note" id="qrUrlText"></div>
+  </div>
+
+  <h3 style="margin:14px 0 6px;font-size:15px;">История запросов</h3>
+  <div class="box" id="historyBox"></div>
+
+  <h3 style="margin:14px 0 6px;font-size:15px;">Журнал (zhurnal.txt)</h3>
+  <div class="journal" id="journalBox"></div>
+</div>
+
+<script src="./qr.js"></script>
+<script>
+(function () {
+  const PRICES = { "плита пк": 8400, "блок фбс": 3200 };
+  const KEY_H = "plita_h_lines_v1";
+  const KEY_J = "plita_j_lines_v1";
+  let historyLines = JSON.parse(localStorage.getItem(KEY_H) || "[]");
+  let journalLines = JSON.parse(localStorage.getItem(KEY_J) || "[]");
+
+  function nowTime() { return new Date().toTimeString().slice(0, 5); }
+  function setStatus(msg, cls) {
+    const b = document.getElementById("statusBox");
+    b.textContent = msg; b.className = "status " + cls;
+  }
+  function save() {
+    localStorage.setItem(KEY_H, JSON.stringify(historyLines));
+    localStorage.setItem(KEY_J, JSON.stringify(journalLines));
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+  function render() {
+    const hb = document.getElementById("historyBox");
+    hb.innerHTML = historyLines.length ? historyLines.map(x => "<div>" + esc(x) + "</div>").join("") : "История пуста";
+    document.getElementById("journalBox").textContent = journalLines.join("\n");
+  }
+
+  function toB64Url(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function fromB64Url(b64) {
+    const norm = b64.replace(/-/g, "+").replace(/_/g, "/");
+    const pad = norm + "=".repeat((4 - norm.length % 4) % 4);
+    const bin = atob(pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function mergePayload(rawText) {
+    const trimmed = rawText.trim();
+    if (!trimmed) return false;
+    const hashMatch = trimmed.match(/[#?&]log=([A-Za-z0-9\-_]+)/);
+    const jsonSource = hashMatch ? fromB64Url(hashMatch[1]) : trimmed;
+    try {
+      const obj = JSON.parse(jsonSource);
+      if (Array.isArray(obj.history)) {
+        for (const x of obj.history) if (!historyLines.includes(x)) historyLines.push(x);
+      }
+      if (Array.isArray(obj.journal)) {
+        for (const x of obj.journal) if (!journalLines.includes(x)) journalLines.push(x);
+      }
+      save(); render();
+      return true;
+    } catch (_) {
+      const lines = jsonSource.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      for (const l of lines) if (!journalLines.includes(l)) journalLines.push(l);
+      save(); render();
+      return lines.length > 0;
+    }
+  }
+
+  (function checkIncomingQrLogs() {
+    const combined = location.search + location.hash;
+    const m = combined.match(/[?#&]log=([A-Za-z0-9\-_]+)/);
+    if (m) {
       try {
-        historyLines = JSON.parse(localStorage.getItem("plita_h_lines") || "[]");
-        journalLines = JSON.parse(localStorage.getItem("plita_j_lines") || "[]");
-      } catch (_) {}
-
-      function nowTime() { return new Date().toTimeString().slice(0, 5); }
-      function setStatus(msg, cls) {
-        const b = document.getElementById("statusBox");
-        b.textContent = msg;
-        b.className = "status " + cls;
-      }
-      function saveState() {
-        try {
-          localStorage.setItem("plita_h_lines", JSON.stringify(historyLines));
-          localStorage.setItem("plita_j_lines", JSON.stringify(journalLines));
-        } catch (_) {}
-      }
-      function hashText(str) {
-        let h = 2166136261;
-        for (let i = 0; i < str.length; i++) {
-          h ^= str.charCodeAt(i);
-          h = Math.imul(h, 16777619);
+        const decoded = fromB64Url(m[1]);
+        if (mergePayload(decoded)) {
+          setStatus("Логи получены по QR-коду и добавлены в журнал", "ok");
         }
-        return (h >>> 0).toString(16).slice(0, 8);
+      } catch (e) {
+        setStatus("Не удалось прочитать логи из QR-ссылки", "err");
       }
-      function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-      }
-      function hashText(str) {
-        let h = 2166136261;
-        for (let i = 0; i < str.length; i++) {
-          h ^= str.charCodeAt(i);
-          h = Math.imul(h, 16777619);
-        }
-        return (h >>> 0).toString(16).slice(0, 8);
-      }
-      function render() {
-        const hb = document.getElementById("historyBox");
-        hb.innerHTML = historyLines.length ? historyLines.map(x => "<div>" + escapeHtml(x) + "</div>").join("") : "История пуста";
-        document.getElementById("journalBox").textContent = journalLines.join("\n");
-      }
-      function downloadFile(name, content, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      }
-      function drawQr(el, text, size) {
-        el.innerHTML = "";
-        const targetSize = size || 144;
-        if (typeof QRCode === "undefined") {
-          el.textContent = "Библиотека QR не загрузилась";
-          return false;
-        }
-        const levels = [QRCode.CorrectLevel.L, QRCode.CorrectLevel.M];
-        for (let i = 0; i < levels.length; i++) {
-          try {
-            el.innerHTML = "";
-            new QRCode(el, { text: text, width: targetSize, height: targetSize, correctLevel: levels[i] });
-            const hasCanvasOrImg = el.querySelector("canvas, img");
-            if (hasCanvasOrImg) return true;
-          } catch (_) {}
-        }
-        el.innerHTML = '<div class="hint" style="color:#b91c1c;text-align:center;">Данные слишком длинные для одного QR</div>';
-        return false;
-      }
+    }
+  })();
 
-      document.getElementById("calcBtn").addEventListener("click", () => {
-        const item = document.getElementById("itemInput").value.trim();
-        const qtyRaw = document.getElementById("qtyInput").value.trim();
-        const emp = document.getElementById("empInput").value.trim();
-        if (!item || !/^\d+$/.test(qtyRaw) || Number(qtyRaw) <= 0) {
-          setStatus("Ввод не принят", "err");
-          journalLines.push("[ERROR] " + nowTime() + " Ввод не принят");
-          saveState();
-          render();
-          return;
-        }
-        const qty = Number(qtyRaw);
-        const unit = Object.prototype.hasOwnProperty.call(PRICES, item.toLowerCase()) ? PRICES[item.toLowerCase()] : 5000;
-        const phrase = "Сменное задание: " + (unit * qty);
-        const line = nowTime() + " " + (emp ? emp + " " : "") + item + ", " + qty + " — " + phrase;
-        historyLines.push(line);
-        journalLines.push("[INFO] " + line);
-        saveState();
-        setStatus(phrase, "ok");
-        render();
-      });
+  document.getElementById("calcBtn").addEventListener("click", () => {
+    const item = document.getElementById("itemInput").value.trim();
+    const qtyRaw = document.getElementById("qtyInput").value.trim();
+    const emp = document.getElementById("empInput").value.trim();
+    if (!item || !/^\d+$/.test(qtyRaw) || Number(qtyRaw) <= 0) {
+      setStatus("Ввод не принят", "err");
+      journalLines.push("[ERROR] " + nowTime() + " Ввод не принят");
+      save(); render(); return;
+    }
+    const qty = Number(qtyRaw);
+    const unit = Object.prototype.hasOwnProperty.call(PRICES, item.toLowerCase()) ? PRICES[item.toLowerCase()] : 5000;
+    const phrase = "Сменное задание: " + (unit * qty);
+    const line = nowTime() + " " + (emp ? emp + " " : "") + item + ", " + qty + " — " + phrase;
+    historyLines.push(line);
+    journalLines.push("[INFO] " + line);
+    save(); setStatus(phrase, "ok"); render();
+  });
 
-      document.getElementById("clearBtn").addEventListener("click", () => {
-        historyLines = [];
-        saveState();
-        setStatus("История пуста", "ok");
-        render();
-      });
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    historyLines = []; save(); setStatus("История пуста", "ok"); render();
+  });
 
-      document.getElementById("exportJsonBtn").addEventListener("click", () => {
-        const payload = { type: "transfer", version: "v0.2.5_release", history: historyLines, journal: journalLines };
-        downloadFile("transfer_payload.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
-        setStatus("transfer_payload.json готов", "ok");
-      });
+  function showQr(title, dataStr, noteStr) {
+    const wrap = document.getElementById("qrWrap");
+    document.getElementById("qrTitle").textContent = title;
+    document.getElementById("qrUrlText").textContent = noteStr;
+    const svg = window.QRGen ? QRGen.toSvg(dataStr, 240) : null;
+    if (svg) {
+      document.getElementById("qrCanvas").innerHTML = svg;
+    } else {
+      document.getElementById("qrCanvas").innerHTML =
+        '<div style="color:#b91c1c;font-size:13px;">Данные слишком длинные для одного QR — используйте «Скачать JSON» или «QR ссылки GitHub Pages».</div>';
+    }
+    wrap.classList.add("show");
+  }
 
-      document.getElementById("exportTxtBtn").addEventListener("click", () => {
-        downloadFile("zhurnal.txt", journalLines.join("\n") + (journalLines.length ? "\n" : ""), "text/plain;charset=utf-8");
-        setStatus("zhurnal.txt готов", "ok");
-      });
+  document.getElementById("qrSiteBtn").addEventListener("click", () => {
+    const baseUrl = location.origin + location.pathname;
+    showQr("QR-код ссылки GitHub Pages", baseUrl, baseUrl);
+  });
 
-      document.getElementById("siteQrBtn").addEventListener("click", () => {
-        const panel = document.getElementById("siteQrPanel");
-        panel.classList.toggle("active");
-        const href = window.location.href;
-        document.getElementById("siteQrUrl").textContent = href;
-        drawQr(document.getElementById("siteQrCanvas"), href.startsWith("http") ? href : "https://example.github.io/plita/", 190);
-      });
+  document.getElementById("qrLogsBtn").addEventListener("click", () => {
+    const compact = { h: historyLines.slice(-6), j: journalLines.slice(-6) };
+    const payload = JSON.stringify({
+      history: compact.h,
+      journal: compact.j
+    });
+    const baseUrl = location.origin + location.pathname;
+    const shareUrl = baseUrl + "#log=" + toB64Url(payload);
+    if (QRGen.encode(shareUrl)) {
+      showQr("QR передачи логов (ссылка GitHub Pages)", shareUrl, shareUrl);
+    } else {
+      showQr("QR передачи логов (короткий JSON)", JSON.stringify(compact), "Если QR не сканируется, нажмите «Копировать JSON».");
+    }
+  });
 
-      document.getElementById("logsQrBtn").addEventListener("click", () => {
-        const panel = document.getElementById("logsQrPanel");
-        panel.classList.toggle("active");
-        const grid = document.getElementById("logsQrGrid");
-        const note = document.getElementById("logsQrNote") || { textContent: "" };
-        grid.innerHTML = "";
+  function dl(name, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    dl("transfer_payload.json", JSON.stringify({ history: historyLines, journal: journalLines }, null, 2), "application/json");
+  });
+  document.getElementById("exportTxtBtn").addEventListener("click", () => {
+    dl("zhurnal.txt", journalLines.join("\n") + (journalLines.length ? "\n" : ""), "text/plain");
+  });
 
-        const digest = hashText(historyLines.join("|") + "||" + journalLines.join("|"));
-        const hCount = historyLines.length;
-        const jCount = journalLines.length;
+  document.getElementById("toggleImportBtn").addEventListener("click", () => {
+    const w = document.getElementById("importWrap");
+    w.classList.toggle("show");
+    document.getElementById("importArea").value = JSON.stringify({ history: historyLines, journal: journalLines }, null, 2);
+  });
+  document.getElementById("applyImportBtn").addEventListener("click", () => {
+    const txt = document.getElementById("importArea").value;
+    if (mergePayload(txt)) setStatus("Логи импортированы", "ok");
+    else setStatus("Нечего импортировать", "err");
+  });
+  document.getElementById("copyPayloadBtn").addEventListener("click", () => {
+    const txt = JSON.stringify({ history: historyLines, journal: journalLines }, null, 2);
+    navigator.clipboard?.writeText(txt).then(() => setStatus("JSON скопирован", "ok")).catch(() => setStatus("Скопируйте вручную из поля выше", "ok"));
+  });
 
-        const packets = [
-          { label: "QR 1/3: start", data: "PLITA|START|1|v0.2.5" },
-          { label: "QR 2/3: chunk", data: "PLITA|CHUNK|1|h:" + hCount + "|j:" + jCount + "|crc:" + digest },
-          { label: "QR 3/3: end",   data: "PLITA|END|1|crc:" + digest }
-        ];
-
-        let okCount = 0;
-        packets.forEach(p => {
-          const card = document.createElement("div");
-          card.className = "qr-card";
-          const lbl = document.createElement("div");
-          lbl.className = "qr-label";
-          lbl.textContent = p.label;
-          const qrHolder = document.createElement("div");
-          qrHolder.className = "qr-holder";
-          const raw = document.createElement("div");
-          raw.className = "qr-raw";
-          raw.textContent = p.data;
-          card.appendChild(lbl);
-          card.appendChild(qrHolder);
-          card.appendChild(raw);
-          grid.appendChild(card);
-          if (drawQr(qrHolder, p.data, 144)) okCount++;
-        });
-        if (note) note.textContent = "Отрисовано QR: " + okCount + " из 3 (ASCII-пакеты). Для полного переноса строк используйте «Скачать JSON / TXT».";
-      });
-
-      function handlePacketText(rawText) {
-        if (typeof rawText === "string" && rawText.startsWith("PLITA|")) {
-          const parts = rawText.split("|");
-          const kind = (parts[1] || "").toLowerCase();
-          if (kind === "start") { rxChunks = {}; rxExpected = Number(parts[2]) || 1; setStatus("Приём начат", "wait"); return; }
-          if (kind === "chunk") { rxChunks[Number(parts[2]) || 1] = { raw: rawText }; setStatus("Получен чанк", "wait"); return; }
-          if (kind === "end") {
-            const crcPart = (parts.find(p => p.startsWith("crc:")) || "crc:-").slice(4);
-            saveState(); render(); setStatus("Пакеты QR приняты (crc: " + crcPart + ")", "ok"); return;
-          }
-        }
-        let pkt;
-        try { pkt = JSON.parse(rawText); } catch (_) { return; }
-        if (!pkt || typeof pkt.type !== "string") return;
-
-        if (pkt.type === "start") {
-          rxChunks = {};
-          rxExpected = Number(pkt.count) || 1;
-          setStatus("Приём начат (" + rxExpected + " чанк)", "wait");
-        } else if (pkt.type === "chunk") {
-          const idx = Number(pkt.index || pkt.i) || 1;
-          rxChunks[idx] = pkt;
-          setStatus("Получен чанк #" + idx, "wait");
-        } else if (pkt.type === "end") {
-          const keys = Object.keys(rxChunks).map(Number).sort((a, b) => a - b);
-          keys.forEach(k => {
-            const c = rxChunks[k];
-            if (Array.isArray(c.history)) historyLines = historyLines.concat(c.history.map(String));
-            if (Array.isArray(c.journal)) journalLines = journalLines.concat(c.journal.map(String));
-          });
-          saveState();
-          render();
-          setStatus("Пакеты QR приняты (crc: " + (pkt.crc || "-") + ")", "ok");
-        }
-      }
-
-      function stopScanner() {
-        if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
-        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-        document.getElementById("scanVideo").style.display = "none";
-      }
-
-      document.getElementById("stopScanBtn").addEventListener("click", stopScanner);
-      document.getElementById("importFileBtn").addEventListener("click", () => document.getElementById("importFile").click());
-      document.getElementById("importFile").addEventListener("change", async (e) => {
-        const f = e.target.files && e.target.files[0];
-        if (!f) return;
-        const txt = await f.text();
-        try {
-          const d = JSON.parse(txt);
-          if (Array.isArray(d.history)) historyLines = d.history.map(String);
-          if (Array.isArray(d.journal)) journalLines = d.journal.map(String);
-          setStatus("Импорт JSON выполнен", "ok");
-        } catch (_) {
-          journalLines = txt.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-          setStatus("Импорт TXT выполнен", "ok");
-        }
-        saveState();
-        render();
-      });
-
-      document.getElementById("scanBtn").addEventListener("click", async () => {
-        const panel = document.getElementById("scanPanel");
-        panel.classList.add("active");
-        const video = document.getElementById("scanVideo");
-        const canvas = document.getElementById("scanCanvas");
-        const ctx = canvas.getContext("2d");
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-          video.srcObject = stream;
-          video.style.display = "block";
-          await video.play();
-          scanTimer = setInterval(() => {
-            if (video.readyState !== video.HAVE_ENOUGH_DATA || typeof jsQR === "undefined") return;
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const code = jsQR(img.data, img.width, img.height);
-            if (code && code.data) {
-              document.getElementById("scanInfo").textContent = "Считано: " + code.data;
-              handlePacketText(code.data);
-            }
-          }, 300);
-        } catch (_) {
-          setStatus("Камера недоступна — используйте импорт файла", "err");
-        }
-      });
-
-      if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      }
-      render();
-    })();
-  </script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+  render();
+})();
+</script>
 </body>
 </html>
