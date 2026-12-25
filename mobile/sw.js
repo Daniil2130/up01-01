@@ -1,4 +1,4 @@
-const CACHE = "plita-v0.2.5-release-7";
+const CACHE = "plita-v0.2.5-release-8";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./VERSION"];
 self.addEventListener("install", e => {
   self.skipWaiting();

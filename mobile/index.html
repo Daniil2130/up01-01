@@ -136,6 +136,14 @@
           localStorage.setItem("plita_j_lines", JSON.stringify(journalLines));
         } catch (_) {}
       }
+      function hashText(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16).slice(0, 8);
+      }
       function escapeHtml(s) {
         return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
       }
@@ -235,37 +243,17 @@
         const panel = document.getElementById("logsQrPanel");
         panel.classList.toggle("active");
         const grid = document.getElementById("logsQrGrid");
-        const note = document.getElementById("logsQrNote");
+        const note = document.getElementById("logsQrNote") || { textContent: "" };
         grid.innerHTML = "";
 
-        const lastH = historyLines.length ? historyLines[historyLines.length - 1] : "";
-        const lastJ = journalLines.length ? journalLines[journalLines.length - 1] : "";
         const digest = hashText(historyLines.join("|") + "||" + journalLines.join("|"));
+        const hCount = historyLines.length;
+        const jCount = journalLines.length;
 
         const packets = [
-          {
-            label: "QR 1/3: start",
-            data: JSON.stringify({ type: "start", count: 1, v: "0.2.5" })
-          },
-          {
-            label: "QR 2/3: chunk",
-            data: JSON.stringify({
-              type: "chunk",
-              i: 1,
-              hN: historyLines.length,
-              jN: journalLines.length,
-              crc: digest,
-              lastH: lastH.slice(0, 64)
-            })
-          },
-          {
-            label: "QR 3/3: end",
-            data: JSON.stringify({
-              type: "end",
-              crc: digest,
-              lastJ: lastJ.slice(0, 48)
-            })
-          }
+          { label: "QR 1/3: start", data: "PLITA|START|1|v0.2.5" },
+          { label: "QR 2/3: chunk", data: "PLITA|CHUNK|1|h:" + hCount + "|j:" + jCount + "|crc:" + digest },
+          { label: "QR 3/3: end",   data: "PLITA|END|1|crc:" + digest }
         ];
 
         let okCount = 0;
@@ -286,10 +274,20 @@
           grid.appendChild(card);
           if (drawQr(qrHolder, p.data, 144)) okCount++;
         });
-        note.textContent = "Отрисовано QR: " + okCount + " из 3. Для полного переноса всех строк используйте «Скачать JSON / TXT».";
+        if (note) note.textContent = "Отрисовано QR: " + okCount + " из 3 (ASCII-пакеты). Для полного переноса строк используйте «Скачать JSON / TXT».";
       });
 
       function handlePacketText(rawText) {
+        if (typeof rawText === "string" && rawText.startsWith("PLITA|")) {
+          const parts = rawText.split("|");
+          const kind = (parts[1] || "").toLowerCase();
+          if (kind === "start") { rxChunks = {}; rxExpected = Number(parts[2]) || 1; setStatus("Приём начат", "wait"); return; }
+          if (kind === "chunk") { rxChunks[Number(parts[2]) || 1] = { raw: rawText }; setStatus("Получен чанк", "wait"); return; }
+          if (kind === "end") {
+            const crcPart = (parts.find(p => p.startsWith("crc:")) || "crc:-").slice(4);
+            saveState(); render(); setStatus("Пакеты QR приняты (crc: " + crcPart + ")", "ok"); return;
+          }
+        }
         let pkt;
         try { pkt = JSON.parse(rawText); } catch (_) { return; }
         if (!pkt || typeof pkt.type !== "string") return;
