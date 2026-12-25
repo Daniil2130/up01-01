@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Генератор QR-ссылки на сайт «Плита»</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <style>
+    body { font-family:-apple-system,BlinkMacSystemFont,Roboto,sans-serif; background:#f4f6f8; padding:20px; }
+    .card { max-width:480px; margin:0 auto; background:#fff; border:1px solid #d8dee6; border-radius:16px; padding:18px; }
+    input { width:100%; padding:10px 12px; font-size:15px; border:1px solid #d8dee6; border-radius:10px; margin:8px 0 12px; }
+    button { width:100%; padding:12px; font-size:15px; font-weight:600; background:#1d4ed8; color:#fff; border:none; border-radius:10px; cursor:pointer; }
+    #qrOut { display:flex; justify-content:center; margin-top:16px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 style="margin:0 0 6px;">QR-код для открытия сайта на телефоне</h2>
+    <div style="font-size:13px;color:#5c6675;">Вставьте ссылку на ваш сайт (GitHub Pages / локальный HTTP-сервер в одной Wi-Fi сети) и отсканируйте камерой телефона.</div>
+    <input id="urlInp" type="url" placeholder="https://username.github.io/plita/" />
+    <button id="genBtn" type="button">Сгенерировать QR</button>
+    <div id="qrOut"></div>
+  </div>
+  <script>
+    document.getElementById("genBtn").addEventListener("click", () => {
+      const val = document.getElementById("urlInp").value.trim();
+      const out = document.getElementById("qrOut");
+      out.innerHTML = "";
+      if (!val) return;
+      new QRCode(out, { text: val, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
+    });
+  </script>
+</body>
+</html>

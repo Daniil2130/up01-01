@@ -1,0 +1,16 @@
+{
+  "name": "Завод ЖБИ «Плита» — Сменное задание",
+  "short_name": "Плита",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "128x128 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
