@@ -35,8 +35,9 @@
     .status.wait { display:block; background:#fffbeb; color:#92400e; }
     .panel { display:none; border:1px solid var(--border); border-radius:12px; padding:12px; background:#f8fafc; margin-bottom:12px; }
     .panel.active { display:block; }
-    .qr-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:8px; }
-    .qr-card { background:#fff; border:1px solid var(--border); border-radius:10px; padding:8px; display:flex; flex-direction:column; align-items:center; gap:6px; }
+    .qr-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:8px; }
+    .qr-card { background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; }
+    .qr-holder { min-height:144px; display:flex; align-items:center; justify-content:center; width:100%; }
     .qr-label { font-size:12px; font-weight:700; color:#1e3a8a; }
     .qr-raw { font-family:ui-monospace,Menlo,monospace; font-size:10px; color:#374151; word-break:break-all; max-height:56px; overflow:auto; width:100%; }
     .box { border:1px solid var(--border); border-radius:10px; padding:10px; background:#fafbfc; font-size:13px; min-height:54px; }
@@ -51,7 +52,7 @@
       <img src="icon.svg" alt="Завод ЖБИ Плита" onerror="this.style.display='none'" />
       <div>
         <div class="title">Завод ЖБИ «Плита»</div>
-        <div class="desc">QR-переход на сайт + 3 QR-кода для передачи логов (start / chunk / end).</div>
+        <div class="desc">QR-переход на сайт + 3 компактных QR-кода для передачи логов (start / chunk / end).</div>
       </div>
       <div class="ver">v0.2.5_release</div>
     </div>
@@ -83,7 +84,7 @@
 
     <button class="teal" id="logsQrBtn" type="button">2. Показать 3 QR-кода передачи логов (start / chunk / end)</button>
     <div class="panel" id="logsQrPanel">
-      <div class="hint">Сформировано 3 пакета для передачи истории и журнала:</div>
+      <div class="hint" id="logsQrNote">Сформировано 3 компактных пакета (коды 2 и 3 содержат контрольную сумму и счётчики, чтобы QR не переполнялся):</div>
       <div class="qr-grid" id="logsQrGrid"></div>
     </div>
 
@@ -138,6 +139,14 @@
       function escapeHtml(s) {
         return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
       }
+      function hashText(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16).slice(0, 8);
+      }
       function render() {
         const hb = document.getElementById("historyBox");
         hb.innerHTML = historyLines.length ? historyLines.map(x => "<div>" + escapeHtml(x) + "</div>").join("") : "История пуста";
@@ -156,11 +165,22 @@
       }
       function drawQr(el, text, size) {
         el.innerHTML = "";
-        if (typeof QRCode !== "undefined") {
-          new QRCode(el, { text: text, width: size || 148, height: size || 148, correctLevel: QRCode.CorrectLevel.M });
-        } else {
-          el.textContent = text;
+        const targetSize = size || 144;
+        if (typeof QRCode === "undefined") {
+          el.textContent = "Библиотека QR не загрузилась";
+          return false;
         }
+        const levels = [QRCode.CorrectLevel.L, QRCode.CorrectLevel.M];
+        for (let i = 0; i < levels.length; i++) {
+          try {
+            el.innerHTML = "";
+            new QRCode(el, { text: text, width: targetSize, height: targetSize, correctLevel: levels[i] });
+            const hasCanvasOrImg = el.querySelector("canvas, img");
+            if (hasCanvasOrImg) return true;
+          } catch (_) {}
+        }
+        el.innerHTML = '<div class="hint" style="color:#b91c1c;text-align:center;">Данные слишком длинные для одного QR</div>';
+        return false;
       }
 
       document.getElementById("calcBtn").addEventListener("click", () => {
@@ -215,14 +235,40 @@
         const panel = document.getElementById("logsQrPanel");
         panel.classList.toggle("active");
         const grid = document.getElementById("logsQrGrid");
+        const note = document.getElementById("logsQrNote");
         grid.innerHTML = "";
 
+        const lastH = historyLines.length ? historyLines[historyLines.length - 1] : "";
+        const lastJ = journalLines.length ? journalLines[journalLines.length - 1] : "";
+        const digest = hashText(historyLines.join("|") + "||" + journalLines.join("|"));
+
         const packets = [
-          { label: "QR 1/3: start", data: JSON.stringify({ type: "start", count: 1, version: "v0.2.5_release" }) },
-          { label: "QR 2/3: chunk", data: JSON.stringify({ type: "chunk", index: 1, history: historyLines.slice(-5), journal: journalLines.slice(-5) }) },
-          { label: "QR 3/3: end",   data: JSON.stringify({ type: "end", totalHistory: historyLines.length, totalJournal: journalLines.length }) }
+          {
+            label: "QR 1/3: start",
+            data: JSON.stringify({ type: "start", count: 1, v: "0.2.5" })
+          },
+          {
+            label: "QR 2/3: chunk",
+            data: JSON.stringify({
+              type: "chunk",
+              i: 1,
+              hN: historyLines.length,
+              jN: journalLines.length,
+              crc: digest,
+              lastH: lastH.slice(0, 64)
+            })
+          },
+          {
+            label: "QR 3/3: end",
+            data: JSON.stringify({
+              type: "end",
+              crc: digest,
+              lastJ: lastJ.slice(0, 48)
+            })
+          }
         ];
 
+        let okCount = 0;
         packets.forEach(p => {
           const card = document.createElement("div");
           card.className = "qr-card";
@@ -230,6 +276,7 @@
           lbl.className = "qr-label";
           lbl.textContent = p.label;
           const qrHolder = document.createElement("div");
+          qrHolder.className = "qr-holder";
           const raw = document.createElement("div");
           raw.className = "qr-raw";
           raw.textContent = p.data;
@@ -237,8 +284,9 @@
           card.appendChild(qrHolder);
           card.appendChild(raw);
           grid.appendChild(card);
-          drawQr(qrHolder, p.data, 140);
+          if (drawQr(qrHolder, p.data, 144)) okCount++;
         });
+        note.textContent = "Отрисовано QR: " + okCount + " из 3. Для полного переноса всех строк используйте «Скачать JSON / TXT».";
       });
 
       function handlePacketText(rawText) {
@@ -251,7 +299,7 @@
           rxExpected = Number(pkt.count) || 1;
           setStatus("Приём начат (" + rxExpected + " чанк)", "wait");
         } else if (pkt.type === "chunk") {
-          const idx = Number(pkt.index) || 1;
+          const idx = Number(pkt.index || pkt.i) || 1;
           rxChunks[idx] = pkt;
           setStatus("Получен чанк #" + idx, "wait");
         } else if (pkt.type === "end") {
@@ -263,7 +311,7 @@
           });
           saveState();
           render();
-          setStatus("Логи приняты через QR", "ok");
+          setStatus("Пакеты QR приняты (crc: " + (pkt.crc || "-") + ")", "ok");
         }
       }
 
