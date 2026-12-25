@@ -40,7 +40,7 @@
     <img src="./icon.svg" alt="" width="36" height="36" />
     <div>
       <div class="title">Завод ЖБИ «Плита»</div>
-      <div class="desc">GitHub Pages + офлайн-генератор QR для открытия на телефоне и передачи логов.</div>
+      <div class="desc">GitHub Pages + QR для запуска на телефоне и передачи логов.</div>
     </div>
     <div class="ver">v0.2.5_release</div>
   </div>
@@ -142,11 +142,13 @@
     const jsonSource = hashMatch ? fromB64Url(hashMatch[1]) : trimmed;
     try {
       const obj = JSON.parse(jsonSource);
-      if (Array.isArray(obj.history)) {
-        for (const x of obj.history) if (!historyLines.includes(x)) historyLines.push(x);
+      const hArr = obj.history || obj.h;
+      const jArr = obj.journal || obj.j;
+      if (Array.isArray(hArr)) {
+        for (const x of hArr) if (!historyLines.includes(x)) historyLines.push(x);
       }
-      if (Array.isArray(obj.journal)) {
-        for (const x of obj.journal) if (!journalLines.includes(x)) journalLines.push(x);
+      if (Array.isArray(jArr)) {
+        for (const x of jArr) if (!journalLines.includes(x)) journalLines.push(x);
       }
       save(); render();
       return true;
@@ -199,12 +201,12 @@
     const wrap = document.getElementById("qrWrap");
     document.getElementById("qrTitle").textContent = title;
     document.getElementById("qrUrlText").textContent = noteStr;
-    const svg = window.QRGen ? QRGen.toSvg(dataStr, 240) : null;
+    const svg = window.QRGen ? QRGen.toSvg(dataStr, 250) : null;
     if (svg) {
       document.getElementById("qrCanvas").innerHTML = svg;
     } else {
       document.getElementById("qrCanvas").innerHTML =
-        '<div style="color:#b91c1c;font-size:13px;">Данные слишком длинные для одного QR — используйте «Скачать JSON» или «QR ссылки GitHub Pages».</div>';
+        '<div style="color:#b91c1c;font-size:13px;">Очистите старые логи или используйте «Скачать JSON».</div>';
     }
     wrap.classList.add("show");
   }
@@ -215,18 +217,23 @@
   });
 
   document.getElementById("qrLogsBtn").addEventListener("click", () => {
-    const compact = { h: historyLines.slice(-6), j: journalLines.slice(-6) };
-    const payload = JSON.stringify({
-      history: compact.h,
-      journal: compact.j
-    });
     const baseUrl = location.origin + location.pathname;
-    const shareUrl = baseUrl + "#log=" + toB64Url(payload);
-    if (QRGen.encode(shareUrl)) {
-      showQr("QR передачи логов (ссылка GitHub Pages)", shareUrl, shareUrl);
-    } else {
-      showQr("QR передачи логов (короткий JSON)", JSON.stringify(compact), "Если QR не сканируется, нажмите «Копировать JSON».");
+    // Automatically shrink history/journal count until it fits into QR (up to v25)
+    for (let n of [6, 4, 2, 1, 0]) {
+      const compact = {
+        h: historyLines.slice(-n).map(s => s.slice(0, 60)),
+        j: journalLines.slice(-n).map(s => s.slice(0, 60))
+      };
+      const shareUrl = baseUrl + "#log=" + toB64Url(JSON.stringify(compact));
+      if (QRGen.encode(shareUrl)) {
+        const note = n === 0
+          ? "Логи пустые — показан QR ссылки GitHub Pages."
+          : "Упаковано записей: " + n + ". " + shareUrl;
+        showQr("QR передачи логов (ссылка GitHub Pages)", shareUrl, note);
+        return;
+      }
     }
+    showQr("QR-код ссылки GitHub Pages", baseUrl, baseUrl);
   });
 
   function dl(name, content, mime) {

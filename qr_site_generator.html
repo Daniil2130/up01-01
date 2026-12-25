@@ -17,7 +17,7 @@
 <body>
 <div class="card">
   <h2 style="margin:0 0 8px;">Генератор QR-кодов (GitHub Pages)</h2>
-  <div style="font-size:13px;color:#5c6675;">Вставьте ссылку GitHub Pages. Генератор работает локально без внешних сервисов.</div>
+  <div style="font-size:13px;color:#5c6675;">Вставьте ссылку GitHub Pages. Генератор сам подберёт размер QR под логи.</div>
   <input id="urlInput" type="url" placeholder="https://username.github.io/plita/" />
   <textarea id="logsInput" rows="3" placeholder='Опционально: {"history":[],"journal":["[INFO] ..."]}'></textarea>
   <div class="row">
@@ -43,14 +43,20 @@
     const svg = QRGen.toSvg(targetUrl, 260);
     out.innerHTML = svg
       ? (svg + '<div style="margin-top:8px;font-size:12px;color:#5c6675;word-break:break-all;"><b>' + label + ':</b> ' + targetUrl.replace(/</g,"&lt;") + '</div>')
-      : '<div style="color:#b91c1c;">Строка слишком длинная для QR (сократите логи).</div>';
+      : '<div style="color:#b91c1c;">Даже после сжатия строка не влезла в QR — используйте «QR ссылки GitHub Pages».</div>';
   }
   document.getElementById("genSiteBtn").addEventListener("click", () => renderQr(urlInp.value.trim(), "GitHub Pages"));
   document.getElementById("genLogsBtn").addEventListener("click", () => {
-    const base = urlInp.value.trim();
+    const base = urlInp.value.trim().replace(/#.*$/, "");
     const raw = logsInp.value.trim();
-    if (!base || !raw) return;
-    renderQr(base.replace(/#.*$/, "") + "#log=" + toB64Url(raw), "Ссылка с логами");
+    if (!base) return;
+    if (!raw) { renderQr(base, "GitHub Pages"); return; }
+    let candidate = raw;
+    for (let lim of [raw.length, 400, 200, 100]) {
+      const u = base + "#log=" + toB64Url(candidate.slice(0, lim));
+      if (QRGen.encode(u)) { renderQr(u, "Ссылка с логами"); return; }
+    }
+    renderQr(base, "GitHub Pages");
   });
 </script>
 </body>
